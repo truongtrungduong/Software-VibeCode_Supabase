@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "dev": "deno run --watch --allow-net --allow-env --allow-read --env-file=../.env index.ts"
+  },
+  "imports": {
+    "hono": "npm:hono@4",
+    "postgres": "npm:postgres@3",
+    "jose": "npm:jose@6",
+    "bcryptjs": "npm:bcryptjs@3"
+  }
+}
