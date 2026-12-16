@@ -1,5 +1,5 @@
 // Customer Management API trên Supabase Edge Functions (Deno + Hono).
-// Endpoint: /api/auth, /api/users, /api/customers; lỗi dạng ProblemDetails; xác thực bằng JWT tự cấp.
+// Endpoint: /api/auth, /api/users, /api/customers, /api/opportunities; lỗi dạng ProblemDetails; xác thực bằng JWT tự cấp.
 // URL khi deploy:
 //   https://<project-ref>.supabase.co/functions/v1/api/...
 import { Hono } from 'hono'
@@ -7,6 +7,7 @@ import { problem, toProblem } from './lib/errors.ts'
 import type { AppEnv } from './lib/security.ts'
 import { auth } from './routes/auth.ts'
 import { customers } from './routes/customers.ts'
+import { opportunities } from './routes/opportunities.ts'
 import { users } from './routes/users.ts'
 
 const app = new Hono<AppEnv>().basePath('/api')
@@ -14,6 +15,7 @@ app.get('/health', (c) => c.json({ status: 'ok' }))
 app.route('/auth', auth)
 app.route('/users', users)
 app.route('/customers', customers)
+app.route('/opportunities', opportunities)
 app.notFound(() => problem(404, 'Không tìm thấy tài nguyên.'))
 app.onError((err) => toProblem(err))
 

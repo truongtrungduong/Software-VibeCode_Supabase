@@ -6,7 +6,7 @@ Thư mục này chứa công cụ tạo DB local và dữ liệu test.
 | File | Nội dung | Chạy khi kết nối vào DB |
 |---|---|---|
 | `00_reset.sql` | **Xóa** và tạo lại database `customer_mgmt` | `postgres` |
-| `02_test_data.sql` | 5 người dùng + 50 khách hàng mẫu. Chạy lại an toàn (bỏ qua bản ghi đã có) | `customer_mgmt` |
+| `02_test_data.sql` | 5 người dùng + 50 khách hàng + 15 cơ hội kinh doanh mẫu. Chạy lại an toàn (bỏ qua bản ghi đã có) | `customer_mgmt` |
 | `setup-db.ps1` | Tạo DB, áp mọi file trong `supabase/migrations/`, nạp dữ liệu test | – |
 
 DB local mặc định: `localhost:5432`, database `customer_mgmt`, tài khoản `postgres / postgres`.
@@ -43,6 +43,8 @@ Chạy lần lượt trên `customer_mgmt`: từng file trong `supabase/migratio
 **Khách hàng**: 50 bản ghi giả lập: 30 cá nhân, 20 doanh nghiệp (2 mã số thuế chi nhánh dạng `xxxxxxxxxx-001`),
 đủ 3 trạng thái (Đang giao dịch / Tiềm năng / Ngừng giao dịch), 18 tỉnh/thành, một số khách không có email.
 Mã khách hàng (`KHxxxxxx`) lấy từ sequence `customer_code_seq`, giống như khi thêm qua ứng dụng.
+
+**Cơ hội kinh doanh**: 15 bản ghi giả lập, đủ 6 giai đoạn, mã `CHxxxxxx` lấy từ `opportunity_code_seq`.
 
 ## Mô hình dữ liệu
 
@@ -85,4 +87,25 @@ erDiagram
         varchar updated_by "username"
         boolean is_deleted "xóa mềm"
     }
+    opportunities {
+        uuid id PK
+        varchar opportunity_code UK "CH000001 (sequence)"
+        varchar name
+        uuid customer_id FK
+        uuid owner_id FK "người phụ trách; NULL khi user bị xóa"
+        varchar stage "New | Qualified | Proposal | Negotiation | Won | Lost"
+        numeric value "VND"
+        smallint probability "0–100"
+        date expected_close_date
+        timestamptz closed_at "khi Won/Lost"
+        varchar lost_reason "bắt buộc khi Lost"
+        varchar notes
+        timestamptz created_at
+        varchar created_by "username"
+        timestamptz updated_at
+        varchar updated_by "username"
+        boolean is_deleted "xóa mềm"
+    }
+    customers ||--o{ opportunities : "có"
+    users |o--o{ opportunities : "phụ trách"
 ```

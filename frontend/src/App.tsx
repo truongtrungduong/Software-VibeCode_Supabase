@@ -3,6 +3,7 @@ import MainLayout from './components/MainLayout'
 import RequireAuth from './components/RequireAuth'
 import CustomersPage from './pages/CustomersPage'
 import LoginPage from './pages/LoginPage'
+import OpportunitiesPage from './pages/OpportunitiesPage'
 import UsersPage from './pages/UsersPage'
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
         }
       >
         <Route path="/customers" element={<CustomersPage />} />
+        <Route path="/opportunities" element={<OpportunitiesPage />} />
         <Route
           path="/users"
           element={

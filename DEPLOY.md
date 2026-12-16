@@ -44,7 +44,7 @@ Cả ba phần nằm chung **một repository**: Vercel chỉ build thư mục `
 ## Bước 2 – Tạo database
 ```powershell
 npx supabase db push                  # chỉ tạo bảng + tài khoản admin / Admin@123
-npx supabase db push --include-seed   # hoặc: thêm 5 người dùng + 50 khách hàng test
+npx supabase db push --include-seed   # hoặc: thêm 5 người dùng + 50 khách hàng + 15 cơ hội test
 ```
 Migration tạo sequence `customer_code_seq`, bảng `users`, `customers`, các index, bật RLS và
 thu hồi quyền của role `anon`/`authenticated`. Nhờ vậy không ai đọc được bảng (kể cả `password_hash`) qua REST API

@@ -182,6 +182,11 @@ export const customers = new Hono<AppEnv>()
   .delete('/:id', async (c) => {
     const id = routeId(c)
     await findCustomer(id)
+    const [{ count }] = await sql<{ count: number }[]>`
+      SELECT count(*)::int AS count FROM opportunities
+      WHERE customer_id = ${id} AND is_deleted = false AND stage NOT IN ('Won', 'Lost')`
+    if (count > 0) throw conflict(`Không thể xóa: khách hàng còn ${count} cơ hội kinh doanh đang mở.`)
+
     await sql`UPDATE customers SET is_deleted = true, updated_at = now(), updated_by = ${c.get('user').username}
               WHERE id = ${id}`
     return c.body(null, 204)

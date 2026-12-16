@@ -1,6 +1,7 @@
 import { api } from './client'
 import type {
-  Customer, CustomerQuery, CustomerUpsert, LoginResponse, PagedResult, User, UserQuery, UserUpsert,
+  Customer, CustomerQuery, CustomerUpsert, LoginResponse, Opportunity, OpportunityOwner, OpportunityQuery,
+  OpportunitySummary, OpportunityUpsert, PagedResult, User, UserQuery, UserUpsert,
 } from './types'
 
 export const authApi = {
@@ -30,4 +31,16 @@ export const customersApi = {
   update: (id: string, body: CustomerUpsert) =>
     api.put<Customer>(`/customers/${id}`, body).then((r) => r.data),
   remove: (id: string) => api.delete(`/customers/${id}`),
+}
+
+export const opportunitiesApi = {
+  search: (q: OpportunityQuery) =>
+    api.get<PagedResult<Opportunity>>('/opportunities', { params: q }).then((r) => r.data),
+  summary: (q: OpportunityQuery) =>
+    api.get<OpportunitySummary>('/opportunities/summary', { params: q }).then((r) => r.data),
+  owners: () => api.get<OpportunityOwner[]>('/opportunities/owners').then((r) => r.data),
+  create: (body: OpportunityUpsert) => api.post<Opportunity>('/opportunities', body).then((r) => r.data),
+  update: (id: string, body: OpportunityUpsert) =>
+    api.put<Opportunity>(`/opportunities/${id}`, body).then((r) => r.data),
+  remove: (id: string) => api.delete(`/opportunities/${id}`),
 }

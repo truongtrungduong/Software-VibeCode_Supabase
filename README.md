@@ -1,6 +1,6 @@
 # Customer Management – Quản lý khách hàng
 
-Ứng dụng web gồm **đăng nhập**, **quản lý người sử dụng** và **quản lý khách hàng**.
+Ứng dụng web gồm **đăng nhập**, **quản lý người sử dụng**, **quản lý khách hàng** và **quản lý cơ hội kinh doanh**.
 
 ```
 ┌──────────────────────────┐   HTTPS/JSON + JWT   ┌───────────────────────────────┐    SQL    ┌────────────────────┐
@@ -57,6 +57,7 @@ Mở **http://localhost:6201**.
 |---|---|---|
 | Đăng nhập, đổi mật khẩu | ✔ | ✔ |
 | Quản lý khách hàng (xem, thêm, sửa, xóa) | ✔ | ✔ |
+| Quản lý cơ hội kinh doanh (xem, thêm, sửa, xóa) | ✔ | ✔ |
 | Quản lý người dùng (thêm, sửa, khóa/mở, đặt lại mật khẩu, xóa) | ✔ | ✘ (menu bị ẩn, API trả 403) |
 
 Quy tắc bảo vệ: không thể tự xóa, tự khóa hoặc tự đổi vai trò của mình; hệ thống luôn giữ ít nhất 1 Admin
@@ -71,10 +72,11 @@ Quy tắc bảo vệ: không thể tự xóa, tự khóa hoặc tự đổi vai 
 | Auth | `POST /auth/login`, `GET /auth/me`, `POST /auth/change-password` |
 | Users (Admin) | `GET/POST /users`, `GET/PUT/DELETE /users/{id}`, `PATCH /users/{id}/status`, `POST /users/{id}/reset-password` |
 | Customers | `GET/POST /customers`, `GET/PUT/DELETE /customers/{id}` |
+| Opportunities | `GET/POST /opportunities`, `GET/PUT/DELETE /opportunities/{id}`, `GET /opportunities/summary`, `GET /opportunities/owners` |
 
 Đăng nhập để lấy `accessToken`, rồi gửi header `Authorization: Bearer <accessToken>` trong các request khác.
 Danh sách hỗ trợ `page`, `pageSize` (≤100), `search`, `sortBy`, `sortDir` và các bộ lọc (`customerType`, `status`,
-`province` / `role`, `isActive`). Lỗi trả về theo chuẩn ProblemDetails: 400 dữ liệu sai, 401 chưa đăng nhập,
+`province` / `role`, `isActive` / `stage`, `customerId`, `ownerId`). Lỗi trả về theo chuẩn ProblemDetails: 400 dữ liệu sai, 401 chưa đăng nhập,
 403 không đủ quyền, 404 không tìm thấy, 409 trùng dữ liệu.
 
 ## Dữ liệu khách hàng
@@ -82,6 +84,23 @@ Mã KH tự sinh (`KH000001`), loại (Cá nhân / Doanh nghiệp), họ tên ho
 với doanh nghiệp), CCCD, giới tính, ngày sinh, điện thoại, email, địa chỉ, phường/xã, tỉnh/thành (34 đơn vị hành chính
 từ 01/7/2025), người liên hệ, nguồn khách hàng, trạng thái (Đang giao dịch / Tiềm năng / Ngừng giao dịch), ghi chú,
 thông tin người tạo/sửa. Xóa khách hàng là xóa mềm (`is_deleted`).
+
+## Dữ liệu cơ hội kinh doanh
+Mã cơ hội tự sinh (`CH000001`), tên, khách hàng, người phụ trách, giai đoạn, giá trị dự kiến (VND), xác suất thành công,
+ngày dự kiến chốt, lý do thất bại, ghi chú, thông tin người tạo/sửa. Xóa cơ hội là xóa mềm.
+
+| Giai đoạn | Giá trị API | Xác suất mặc định |
+|---|---|---|
+| Mới | `New` | 10% |
+| Đã xác định nhu cầu | `Qualified` | 25% |
+| Đã gửi báo giá | `Proposal` | 50% |
+| Đang đàm phán | `Negotiation` | 75% |
+| Thành công | `Won` | luôn 100% |
+| Thất bại | `Lost` | luôn 0%, bắt buộc nhập lý do |
+
+- Doanh thu dự báo = tổng (giá trị × xác suất) của các cơ hội đang mở.
+- Thời điểm đóng được ghi khi chuyển sang Thành công/Thất bại và bị xóa khi mở lại cơ hội.
+- Không xóa được khách hàng còn cơ hội đang mở (API trả 409).
 
 ## Thay đổi cấu trúc database
 1. Thêm file `supabase/migrations/<yyyyMMddHHmmss>_<ten>.sql` (viết để chạy lại an toàn: `IF NOT EXISTS`, `IF EXISTS`...).

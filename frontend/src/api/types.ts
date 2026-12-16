@@ -3,6 +3,7 @@ export type CustomerType = 'Individual' | 'Business'
 export type Gender = 'Male' | 'Female' | 'Other'
 export type CustomerStatus = 'Active' | 'Inactive' | 'Potential'
 export type CustomerSource = 'Website' | 'Referral' | 'Event' | 'Other'
+export type OpportunityStage = 'New' | 'Qualified' | 'Proposal' | 'Negotiation' | 'Won' | 'Lost'
 
 export interface PagedResult<T> {
   items: T[]
@@ -88,3 +89,59 @@ export type CustomerUpsert = Omit<
   Customer,
   'id' | 'customerCode' | 'createdAt' | 'createdBy' | 'updatedAt' | 'updatedBy'
 >
+
+export interface Opportunity {
+  id: string
+  opportunityCode: string
+  name: string
+  customerId: string
+  customerCode: string
+  customerName: string
+  ownerId: string | null
+  ownerName: string | null
+  stage: OpportunityStage
+  /** Giá trị dự kiến (VND). */
+  value: number
+  probability: number
+  expectedCloseDate: string
+  closedAt: string | null
+  lostReason: string | null
+  notes: string | null
+  createdAt: string
+  createdBy: string | null
+  updatedAt: string
+  updatedBy: string | null
+}
+
+export interface OpportunityQuery extends PagedQuery {
+  stage?: OpportunityStage
+  customerId?: string
+  ownerId?: string
+}
+
+export interface OpportunityUpsert {
+  name: string
+  customerId: string
+  ownerId?: string | null
+  stage: OpportunityStage
+  value: number
+  probability?: number | null
+  expectedCloseDate: string
+  lostReason?: string | null
+  notes?: string | null
+}
+
+export interface OpportunitySummary {
+  openCount: number
+  openValue: number
+  weightedValue: number
+  wonCount: number
+  wonValue: number
+  lostCount: number
+}
+
+export interface OpportunityOwner {
+  id: string
+  fullName: string
+  isActive: boolean
+}

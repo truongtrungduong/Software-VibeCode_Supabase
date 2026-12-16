@@ -1,4 +1,4 @@
-import type { CustomerSource, CustomerStatus, CustomerType, Gender, UserRole } from './api/types'
+import type { CustomerSource, CustomerStatus, CustomerType, Gender, OpportunityStage, UserRole } from './api/types'
 
 /** 34 tỉnh, thành phố trực thuộc trung ương (từ 01/7/2025). */
 export const PROVINCES = [
@@ -30,6 +30,30 @@ export const SOURCE_LABEL: Record<CustomerSource, string> = {
   Event: 'Sự kiện',
   Other: 'Khác',
 }
+
+export const STAGE_LABEL: Record<OpportunityStage, { text: string; color: string }> = {
+  New: { text: 'Mới', color: 'default' },
+  Qualified: { text: 'Đã xác định nhu cầu', color: 'cyan' },
+  Proposal: { text: 'Đã gửi báo giá', color: 'blue' },
+  Negotiation: { text: 'Đang đàm phán', color: 'gold' },
+  Won: { text: 'Thành công', color: 'green' },
+  Lost: { text: 'Thất bại', color: 'red' },
+}
+
+/** Xác suất mặc định theo giai đoạn, đồng bộ với back-end. Won/Lost luôn là 100/0. */
+export const STAGE_PROBABILITY: Record<OpportunityStage, number> = {
+  New: 10,
+  Qualified: 25,
+  Proposal: 50,
+  Negotiation: 75,
+  Won: 100,
+  Lost: 0,
+}
+
+export const isClosedStage = (s: OpportunityStage | undefined) => s === 'Won' || s === 'Lost'
+
+const VND = new Intl.NumberFormat('vi-VN')
+export const formatVnd = (v: number) => `${VND.format(v)} ₫`
 
 export const toOptions = <K extends string>(map: Record<K, string | { text: string }>) =>
   (Object.keys(map) as K[]).map((value) => {

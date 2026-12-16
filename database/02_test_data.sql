@@ -81,9 +81,41 @@ WHERE NOT EXISTS (SELECT 1 FROM customers c WHERE c.id = v.id)
         SELECT 1 FROM customers c WHERE c.tax_code = v.tax_code AND c.is_deleted = false))
 ORDER BY v.ord;
 
+-- ---------- Cơ hội kinh doanh (15 bản ghi; mã CH lấy từ sequence opportunity_code_seq) ----------
+INSERT INTO opportunities (id, opportunity_code, name, customer_id, owner_id, stage, value, probability,
+                           expected_close_date, closed_at, lost_reason, notes,
+                           created_at, created_by, updated_at, updated_by, is_deleted)
+SELECT v.id, 'CH' || lpad(nextval('opportunity_code_seq')::text, 6, '0'), v.name, c.id, u.id, v.stage, v.value,
+       v.probability, v.expected_close_date, v.closed_at, v.lost_reason, NULL,
+       v.created_at, v.created_by, coalesce(v.closed_at, v.created_at), v.created_by, false
+FROM (VALUES
+  (1, '9f98a56a-31d9-5857-9533-50654c258c02'::uuid, 'Cung cấp phần mềm quản lý bán hàng', 'b3cdcc91-5c87-55aa-8e65-8cb6c83e1fab'::uuid, '1c5158d6-48cf-5538-9a5e-f594efa74661'::uuid, 'Proposal', 180000000, 50, '2027-01-20'::date, NULL::timestamptz, NULL, '2026-10-05T08:00:00+00:00'::timestamptz, 'nhanvien01'),
+  (2, '55c12329-3696-5cc6-94c2-ccd995738a2b'::uuid, 'Bảo trì hệ thống máy chủ năm 2027', '3b3bcfda-13d7-586a-bffa-4f43a878e4b0'::uuid, '08178f82-bb1a-5be5-885f-536520edf551'::uuid, 'Negotiation', 320000000, 80, '2026-12-28'::date, NULL::timestamptz, NULL, '2026-10-12T08:00:00+00:00'::timestamptz, 'nhanvien02'),
+  (3, '64522702-17cc-52d2-8371-c6da7c4e990d'::uuid, 'Triển khai phần mềm quản lý công trình', '34020ddd-08ea-53ef-9331-b959a92069b1'::uuid, '0ea69499-301a-5003-be2a-15bc9d38031e'::uuid, 'Qualified', 550000000, 30, '2027-03-15'::date, NULL::timestamptz, NULL, '2026-10-20T08:00:00+00:00'::timestamptz, 'quanly01'),
+  (4, '8022b98d-681f-559c-8609-c7d3ecee79a8'::uuid, 'Website bán hàng thực phẩm sạch', '2e6754cf-d956-5c85-94fe-f925edc73f01'::uuid, '1c5158d6-48cf-5538-9a5e-f594efa74661'::uuid, 'Won', 95000000, 100, '2026-11-15'::date, '2026-11-15T09:00:00+00:00'::timestamptz, NULL, '2026-09-18T08:00:00+00:00'::timestamptz, 'nhanvien01'),
+  (5, '0c262ae3-394d-5f42-b3cd-2c81bb3b7082'::uuid, 'Hệ thống theo dõi đơn vận chuyển', '1c8ba25c-f0e8-5e4c-abda-eda220c71bf5'::uuid, '08178f82-bb1a-5be5-885f-536520edf551'::uuid, 'Proposal', 420000000, 55, '2027-02-10'::date, NULL::timestamptz, NULL, '2026-10-25T08:00:00+00:00'::timestamptz, 'nhanvien02'),
+  (6, '269fef76-35fa-56df-a03e-f91e9e1019db'::uuid, 'Phần mềm quản lý chuỗi nhà thuốc', 'ea4ded60-6060-5d26-8d41-4e6860bed532'::uuid, '0ea69499-301a-5003-be2a-15bc9d38031e'::uuid, 'New', 760000000, 10, '2027-05-30'::date, NULL::timestamptz, NULL, '2026-11-20T08:00:00+00:00'::timestamptz, 'quanly01'),
+  (7, 'd104af77-815d-574e-9c61-54e44ac20952'::uuid, 'Ứng dụng xem nội thất 3D', '2dac63f8-45b2-5bd5-b21d-43217904cf16'::uuid, '1c5158d6-48cf-5538-9a5e-f594efa74661'::uuid, 'Lost', 250000000, 0, '2026-11-10'::date, '2026-11-10T09:00:00+00:00'::timestamptz, 'Khách hàng chọn nhà cung cấp khác có giá thấp hơn.', '2026-09-25T08:00:00+00:00'::timestamptz, 'nhanvien01'),
+  (8, '77ce656e-7ed3-5a20-8a91-64b7c1055f07'::uuid, 'Cổng đặt tour trực tuyến', 'badbe3bd-5ac0-5dfb-a7e2-412bbca90af4'::uuid, '08178f82-bb1a-5be5-885f-536520edf551'::uuid, 'Won', 210000000, 100, '2026-11-25'::date, '2026-11-25T09:00:00+00:00'::timestamptz, NULL, '2026-09-30T08:00:00+00:00'::timestamptz, 'nhanvien02'),
+  (9, '85efe674-7dc1-58ff-95c7-22e65f191b6e'::uuid, 'Nền tảng học trực tuyến', '8d5a5bff-9e55-5510-85d3-0e1909994e98'::uuid, '0ea69499-301a-5003-be2a-15bc9d38031e'::uuid, 'Negotiation', 480000000, 75, '2027-01-10'::date, NULL::timestamptz, NULL, '2026-10-28T08:00:00+00:00'::timestamptz, 'quanly01'),
+  (10, '36ecd004-7cf8-5051-a369-adb92e8db157'::uuid, 'Phần mềm quản lý kho vải', '94f2022e-cc39-5136-b43f-7e3956abf271'::uuid, '1c5158d6-48cf-5538-9a5e-f594efa74661'::uuid, 'Qualified', 150000000, 25, '2027-02-28'::date, NULL::timestamptz, NULL, '2026-11-08T08:00:00+00:00'::timestamptz, 'nhanvien01'),
+  (11, '25300382-c8b0-5283-995f-8d09be325798'::uuid, 'Hợp tác phát triển ứng dụng di động', '4fadb260-ba77-5d8b-a664-9f0cc8ad9637'::uuid, '08178f82-bb1a-5be5-885f-536520edf551'::uuid, 'New', 900000000, 10, '2027-06-30'::date, NULL::timestamptz, NULL, '2026-11-25T08:00:00+00:00'::timestamptz, 'nhanvien02'),
+  (12, '588c6c29-426a-5255-b6a8-a1e6cfef4092'::uuid, 'Quản lý bảo hành thiết bị y tế', '8fa606ad-6fd7-5c61-a6fc-1f136e235c9e'::uuid, '0ea69499-301a-5003-be2a-15bc9d38031e'::uuid, 'Proposal', 275000000, 50, '2026-12-05'::date, NULL::timestamptz, NULL, '2026-10-30T08:00:00+00:00'::timestamptz, 'quanly01'),
+  (13, 'cf1b01b3-b609-5881-a244-e2665ff0223c'::uuid, 'Gói tư vấn tài chính cá nhân', '6b1c60f2-7c9d-55ce-9fce-1dc4259b6e1e'::uuid, '1c5158d6-48cf-5538-9a5e-f594efa74661'::uuid, 'New', 12000000, 15, '2027-01-05'::date, NULL::timestamptz, NULL, '2026-11-28T08:00:00+00:00'::timestamptz, 'nhanvien01'),
+  (14, '6741dd84-c466-5217-8284-9c54ea6b89c3'::uuid, 'Gói dịch vụ chăm sóc khách hàng cao cấp', 'f8214ea8-483e-55e0-b740-0f9c4813c4b2'::uuid, '08178f82-bb1a-5be5-885f-536520edf551'::uuid, 'Won', 18000000, 100, '2026-11-05'::date, '2026-11-05T09:00:00+00:00'::timestamptz, NULL, '2026-10-02T08:00:00+00:00'::timestamptz, 'nhanvien02'),
+  (15, '96ded69f-39ca-549d-a890-c10c6fd9c289'::uuid, 'Máy tính tiền cho quán cà phê', '8f7dfd63-5a65-553b-8f1d-f8bd2d7b6d2b'::uuid, '1c5158d6-48cf-5538-9a5e-f594efa74661'::uuid, 'Lost', 35000000, 0, '2026-11-20'::date, '2026-11-20T09:00:00+00:00'::timestamptz, 'Khách hàng tạm hoãn kế hoạch đầu tư.', '2026-10-18T08:00:00+00:00'::timestamptz, 'nhanvien01')
+) AS v(ord, id, name, customer_id, owner_id, stage, value, probability, expected_close_date, closed_at, lost_reason,
+       created_at, created_by)
+JOIN customers c ON c.id = v.customer_id
+LEFT JOIN users u ON u.id = v.owner_id
+WHERE NOT EXISTS (SELECT 1 FROM opportunities o WHERE o.id = v.id)
+ORDER BY v.ord;
+
 COMMIT;
 
 -- Kiểm tra nhanh
 SELECT role, is_active, count(*) AS so_nguoi_dung FROM users GROUP BY role, is_active ORDER BY role, is_active DESC;
 SELECT customer_type, status, count(*) AS so_khach_hang FROM customers WHERE is_deleted = false
 GROUP BY customer_type, status ORDER BY customer_type, status;
+SELECT stage, count(*) AS so_co_hoi, sum(value) AS tong_gia_tri FROM opportunities WHERE is_deleted = false
+GROUP BY stage ORDER BY stage;

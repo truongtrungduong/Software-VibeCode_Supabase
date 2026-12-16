@@ -1,4 +1,4 @@
-import { KeyOutlined, LogoutOutlined, TeamOutlined, UserOutlined, ContactsOutlined } from '@ant-design/icons'
+import { ContactsOutlined, FundOutlined, KeyOutlined, LogoutOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons'
 import { Avatar, Dropdown, Flex, Layout, Menu, Tag, Typography } from 'antd'
 import { useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -17,6 +17,7 @@ export default function MainLayout() {
 
   const menuItems = [
     { key: '/customers', icon: <ContactsOutlined />, label: 'Khách hàng' },
+    { key: '/opportunities', icon: <FundOutlined />, label: 'Cơ hội kinh doanh' },
     ...(isAdmin ? [{ key: '/users', icon: <TeamOutlined />, label: 'Người dùng' }] : []),
   ]
   const selected = menuItems.find((m) => location.pathname.startsWith(m.key))?.key ?? '/customers'

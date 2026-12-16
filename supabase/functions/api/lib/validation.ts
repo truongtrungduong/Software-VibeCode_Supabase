@@ -17,6 +17,8 @@ export const MESSAGES = {
   taxCode: 'Mã số thuế gồm 10 chữ số hoặc 10 chữ số kèm -XXX.',
   idNumber: 'Số CCCD gồm 12 chữ số.',
   email: 'Email không hợp lệ.',
+  opportunityValue: 'Giá trị phải là số nguyên từ 0 đến 999.999.999.999.999 đồng.',
+  probability: 'Xác suất phải là số nguyên từ 0 đến 100.',
 }
 
 export const ENUMS = {
@@ -25,6 +27,7 @@ export const ENUMS = {
   gender: ['Male', 'Female', 'Other'] as const,
   customerStatus: ['Active', 'Inactive', 'Potential'] as const,
   customerSource: ['Website', 'Referral', 'Event', 'Other'] as const,
+  opportunityStage: ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'] as const,
 }
 
 const INVALID = 'Giá trị không hợp lệ.'
@@ -121,9 +124,12 @@ export class Fields {
   }
 
   /** Ngày dạng yyyy-MM-dd. */
-  date(field: string): string | null {
+  date(field: string, opts: { required?: string } = {}): string | null {
     const v = this.raw(field)
-    if (v === undefined || v === null || v === '') return null
+    if (v === undefined || v === null || v === '') {
+      if (opts.required) this.add(field, opts.required)
+      return null
+    }
     if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
       const d = new Date(`${v}T00:00:00Z`)
       if (!Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v) return v
@@ -142,6 +148,34 @@ export class Fields {
       return fallback
     }
     return n
+  }
+
+  /** Số nguyên trong khoảng [min, max] (body JSON); để trống trả về null. */
+  integerInRange(field: string, min: number, max: number, message: string, required?: string): number | null {
+    const v = this.raw(field)
+    if (v === undefined || v === null || v === '') {
+      if (required) this.add(field, required)
+      return null
+    }
+    if (typeof v !== 'number' || !Number.isInteger(v) || v < min || v > max) {
+      this.add(field, message)
+      return null
+    }
+    return v
+  }
+
+  /** Khóa tham chiếu dạng UUID; để trống trả về null. */
+  guid(field: string, opts: { required?: string } = {}): string | null {
+    const v = this.raw(field)
+    if (v === undefined || v === null || v === '') {
+      if (opts.required) this.add(field, opts.required)
+      return null
+    }
+    if (typeof v !== 'string' || !isGuid(v)) {
+      this.add(field, INVALID)
+      return null
+    }
+    return v.toLowerCase()
   }
 
   throwIfInvalid() {
